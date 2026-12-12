@@ -2,16 +2,28 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0d0d0d">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0d0d">
 <meta name="robots" content="noindex">
 <title>Painel Seu Luiz</title>
 <meta name="claude:search" content="Painel do barbeiro para gerenciar a agenda: lista dos horários do dia, confirmar, cancelar e mandar lembrete pelo WhatsApp com um toque. Tem caixa com entradas, saídas, saldo, cobrança pelo WhatsApp com chave Pix e fluxo por dia. Também cadastra agendamentos manuais, folgas, serviços e preços, horário de funcionamento e clientes. Visual escuro com dourado, pensado para o celular.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/roboto-slab-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Work Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/work-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Work Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/work-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Work Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/work-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Work Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/work-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Roboto Slab";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/roboto-slab-latin-800-normal.woff2) format("woff2")}
 :root{color-scheme:dark;--bg:#0d0d0d;--card:#1a1a1a;--card2:#222;--ink:#f5f1e8;--mute:#a8a196;--gold:#f6c400;--line:#2e2e2e;--ok:#3ccf7a;--bad:#ff6b6b;--warn:#ffb347}
 *{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,a,[role=button],summary,label{touch-action:manipulation}
+button,.btn,summary,.chip,.day{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+::selection{background:#f6c400;color:#111}
+input,textarea{caret-color:#f6c400}
+html{scrollbar-color:#3a3a3a #0d0d0d}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Roboto Slab",Georgia,serif;font-weight:800;line-height:1.1;margin:0}
 h2{font-size:26px;margin-bottom:14px}
@@ -19,8 +31,11 @@ a{color:inherit}
 .wrap{max-width:980px;margin:0 auto;padding:0 max(16px,4vw)}
 button,.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:600 15px "Work Sans",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
 button:disabled{opacity:.5;cursor:wait}
+button,.btn{transition:transform 100ms ease-out,background 100ms}
+button:not(:disabled):active,.btn:active{transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){button:not(:disabled):hover,.btn:hover{filter:brightness(1.15)}}
 .gold{background:var(--gold);border-color:var(--gold);color:#111}
-.ok{border-color:var(--ok);color:var(--ok)}.bad{border-color:var(--bad);color:var(--bad)}.wa{background:#1fa855;border-color:#1fa855;color:#fff}
+.ok{border-color:var(--ok);color:var(--ok)}.bad{border-color:var(--bad);color:var(--bad)}.wa{background:#15803d;border-color:#15803d;color:#fff}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 input,select,textarea{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Work Sans",sans-serif;padding:8px 12px}
 textarea{min-height:70px;resize:vertical}
@@ -38,27 +53,27 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bott
 <body>
 
 <style>
-header.top{position:sticky;top:0;z-index:5;background:rgba(13,13,13,.95);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px);background:rgba(13,13,13,.95);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:10px;min-height:60px}
 header.top img{width:38px;height:38px;border-radius:50%}
 header.top h1{font-size:18px;flex:1}
-nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;overscroll-behavior-x:contain}
 nav.tabs button{flex:none;min-height:40px;border-radius:999px}
 nav.tabs button[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#111}
 </style>
 <header class="top">
   <div class="wrap"><img src="logo.jpg" alt="" width="38" height="38"><h1>Painel Seu Luiz</h1><button id="sair" hidden>Sair</button></div>
-  <div class="wrap"><nav class="tabs" id="tabs" hidden>
-    <button data-tab="agenda" aria-selected="true">Agenda</button>
-    <button data-tab="caixa">Caixa</button>
-    <button data-tab="bloqueios">Folgas e bloqueios</button>
-    <button data-tab="servicos">Serviços</button>
-    <button data-tab="horarios">Horários</button>
-    <button data-tab="clientes">Clientes</button>
+  <div class="wrap"><nav class="tabs" id="tabs" role="tablist" aria-label="Seções do painel" hidden>
+    <button role="tab" data-tab="agenda" aria-selected="true">Agenda</button>
+    <button role="tab" data-tab="caixa">Caixa</button>
+    <button role="tab" data-tab="bloqueios">Folgas e bloqueios</button>
+    <button role="tab" data-tab="servicos">Serviços</button>
+    <button role="tab" data-tab="horarios">Horários</button>
+    <button role="tab" data-tab="clientes">Clientes</button>
   </nav></div>
 </header>
 
-<main class="wrap" style="padding-top:18px;padding-bottom:60px">
+<main class="wrap" style="padding-top:18px;padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))">
 
 <section id="setup" hidden class="panel">
   <h2>Falta configurar o Supabase</h2>
@@ -68,8 +83,8 @@ nav.tabs button[aria-selected=true]{background:var(--gold);border-color:var(--go
 <section id="login" hidden>
   <form class="panel" id="loginForm" style="max-width:420px;margin:30px auto;display:grid;gap:12px">
     <h2 style="margin:0">Entrar</h2>
-    <div><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
-    <div><label for="lPass">Senha</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+    <div><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required></div>
+    <div><label for="lPass">Senha</label><input id="lPass" type="password" autocomplete="current-password" enterkeyhint="go" required></div>
     <button class="gold" type="submit" id="lBtn">Entrar</button>
     <p class="note" id="lErr" style="margin:0;color:var(--bad)"></p>
   </form>
@@ -85,11 +100,14 @@ nav.tabs button[aria-selected=true]{background:var(--gold);border-color:var(--go
 .daybar h2{margin:0;text-align:center;font-size:22px}
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .stats{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;color:var(--mute)}
-.stats b{color:var(--ink);font-size:18px}
+.stats b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
 .alert{background:#2a2207;border:1px solid #5b4a0c;border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .list{display:grid;gap:10px}
-.ag{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--warn);border-radius:14px;padding:12px}
-.ag.confirmado{border-left-color:var(--ok)}.ag.concluido{border-left-color:#6b8cff;opacity:.8}.ag.cancelado,.ag.faltou{border-left-color:var(--bad);opacity:.55}
+.ag{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px;background:var(--card);border:1.5px solid #5c4316;border-radius:14px;padding:12px}
+.ag.confirmado{border-color:#1d5a37}.ag.concluido{border-color:#33406b}.ag.cancelado,.ag.faltou{border-color:#5a2424;background:#141414}
+.ag .badge{color:var(--warn)}.ag.confirmado .badge{color:var(--ok)}.ag.concluido .badge{color:#9db2ff}.ag.cancelado .badge,.ag.faltou .badge{color:#ff8a80}
+.ag .badge.paid{color:var(--ok)}
+.ag.cancelado .nm,.ag.cancelado .hr{text-decoration:line-through;text-decoration-color:var(--bad)}
 .ag .hr{font-family:"Roboto Slab",serif;font-size:22px;line-height:1}
 .ag .hr small{display:block;font:500 13px "Work Sans",sans-serif;color:var(--mute);margin-top:4px}
 .ag .nm{font-weight:700;font-size:17px}
@@ -108,9 +126,9 @@ details.novo summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
 </style>
 <section id="tab-agenda" hidden>
   <div class="daybar">
-    <button id="prev" aria-label="Dia anterior">◀</button>
+    <button id="prev" aria-label="Dia anterior"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 id="dayTitle"></h2>
-    <button id="next" aria-label="Próximo dia">▶</button>
+    <button id="next" aria-label="Próximo dia"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <div class="quick">
     <button id="goHoje">Hoje</button><button id="goAmanha">Amanhã</button>
@@ -123,7 +141,7 @@ details.novo summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
     <summary>+ Novo agendamento (cliente no balcão ou por telefone)</summary>
     <form id="novoForm" style="display:grid;gap:10px;margin-top:10px">
       <div class="grid">
-        <div><label for="nNome">Nome</label><input id="nNome" required maxlength="80"></div>
+        <div><label for="nNome">Nome</label><input id="nNome" required maxlength="80" autocapitalize="words"></div>
         <div><label for="nTel">WhatsApp</label><input id="nTel" type="tel" inputmode="tel" required></div>
         <div><label for="nHora">Horário</label><input id="nHora" type="time" step="300" required></div>
         <div><label for="nPro">Profissional</label><select id="nPro"></select></div>
@@ -142,15 +160,15 @@ details.novo summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:14px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .kpi span{display:block;font-size:13px;color:var(--mute)}
-.kpi b{font-family:"Roboto Slab",serif;font-size:26px;line-height:1.2}
+.kpi b{font-family:"Roboto Slab",serif;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
 .kpi.in b{color:var(--ok)}.kpi.out b{color:var(--bad)}.kpi.saldo b{color:var(--gold)}
 .bars{display:grid;gap:6px;margin-bottom:16px}
-.bar{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
 .bar .tr{height:14px;background:var(--card2);border-radius:7px;overflow:hidden;display:flex}
 .bar .tr i{display:block;height:100%}
 .bar .tr i.e{background:var(--ok)}.bar .tr i.s{background:var(--bad)}.bar .tr i.g{background:var(--gold)}
 .mv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.mv .v{font-weight:700;white-space:nowrap}.mv .v.e{color:var(--ok)}.mv .v.s{color:var(--bad)}
+.mv .v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.mv .v.e{color:var(--ok)}.mv .v.s{color:var(--bad)}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;border-radius:0}
 .seg button[aria-pressed=true]{background:var(--gold);color:#111}
@@ -163,17 +181,12 @@ h3.sub{font:700 17px "Work Sans",sans-serif;margin:18px 0 8px}
     <input type="date" id="pDe" style="width:auto" aria-label="De"><input type="date" id="pAte" style="width:auto" aria-label="Até"><button id="pAplicar">Ver período</button>
   </div>
   <p class="note" id="perTxt" style="margin:0 0 10px"></p>
-  <div class="kpis" id="kpis"></div>
-  <div id="porDia"></div>
-  <h3 class="sub">Por forma de pagamento</h3>
-  <div class="bars" id="porForma"></div>
-  <div id="aReceberBox"></div>
   <details class="novo panel" id="lanc">
     <summary>+ Lançar entrada ou saída (produto, gorjeta, aluguel, luz...)</summary>
     <form id="lancForm" style="display:grid;gap:10px;margin-top:10px">
       <div class="seg" role="group" aria-label="Tipo"><button type="button" data-t="entrada" aria-pressed="true">Entrada</button><button type="button" data-t="saida" aria-pressed="false">Saída</button></div>
       <div class="grid">
-        <div><label for="lValor">Valor (R$)</label><input id="lValor" type="number" min="0.01" step="0.01" required></div>
+        <div><label for="lValor">Valor (R$)</label><input id="lValor" type="number" inputmode="decimal" min="0.01" step="0.01" required></div>
         <div><label for="lForma">Forma</label><select id="lForma"></select></div>
         <div><label for="lCat">Categoria</label><input id="lCat" list="cats" maxlength="40" required placeholder="Ex.: produto, aluguel"><datalist id="cats"></datalist></div>
         <div><label for="lData">Data</label><input id="lData" type="date" required></div>
@@ -182,6 +195,11 @@ h3.sub{font:700 17px "Work Sans",sans-serif;margin:18px 0 8px}
       <div><button class="gold" type="submit">Lançar</button></div>
     </form>
   </details>
+  <div class="kpis" id="kpis"></div>
+  <div id="porDia"></div>
+  <h3 class="sub">Por forma de pagamento</h3>
+  <div class="bars" id="porForma"></div>
+  <div id="aReceberBox"></div>
   <div class="row" style="justify-content:space-between;margin:16px 0 8px"><h3 class="sub" style="margin:0">Movimentações</h3><button id="csv">Copiar planilha</button></div>
   <div class="tbl" id="mvList"></div>
 </section>
@@ -219,7 +237,7 @@ h3.sub{font:700 17px "Work Sans",sans-serif;margin:18px 0 8px}
     <strong>Novo serviço</strong>
     <div class="grid">
       <div><label for="svNome">Nome</label><input id="svNome" required maxlength="60"></div>
-      <div><label for="svPreco">Preço (R$)</label><input id="svPreco" type="number" min="0" step="0.5" required></div>
+      <div><label for="svPreco">Preço (R$)</label><input id="svPreco" type="number" inputmode="decimal" min="0" step="0.5" required></div>
       <div><label for="svDur">Duração (min)</label><input id="svDur" type="number" min="5" max="480" step="5" value="30" required></div>
     </div>
     <div><button class="gold" type="submit">Adicionar</button></div>
@@ -247,7 +265,7 @@ h3.sub{font:700 17px "Work Sans",sans-serif;margin:18px 0 8px}
 
 <section id="tab-clientes" hidden>
   <h2>Clientes</h2>
-  <form class="row" id="clBusca" style="margin-bottom:12px"><input id="clQ" placeholder="Buscar por nome ou telefone" style="flex:1"><button type="submit">Buscar</button></form>
+  <form class="row" id="clBusca" style="margin-bottom:12px"><input id="clQ" type="search" enterkeyhint="search" placeholder="Buscar por nome ou telefone" style="flex:1"><button type="submit">Buscar</button></form>
   <p class="note">Observações sobre saúde da criança só ficam salvas com autorização dos pais (LGPD). Apagar um cliente remove o cadastro e o telefone dele dos horários; os horários antigos ficam só com o nome.</p>
   <div class="tbl" id="clList"></div>
 </section>
@@ -255,7 +273,7 @@ h3.sub{font:700 17px "Work Sans",sans-serif;margin:18px 0 8px}
 </main>
 
 <style>
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#111;font-weight:600;padding:10px 18px;border-radius:999px;z-index:20;max-width:calc(100% - 32px);text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#111;font-weight:600;padding:10px 18px;border-radius:999px;z-index:20;max-width:calc(100% - 32px);text-align:center}
 </style>
 <div id="toast" role="status" hidden></div>
 
@@ -287,7 +305,7 @@ function toast(msg, ruim) { const t = $("#toast"); t.textContent = msg; t.style.
 function erroTxt(e) { const m = String(e && (e.message || e.details) || e);
   if (e && e.code === "23P01" || m.includes("agendamento_sem_conflito")) return "Conflito: já existe um horário nesse período.";
   if (m.includes("JWT") || m.includes("permission") || m.includes("row-level")) return "Sem permissão. Entre de novo.";
-  return "Erro: " + m.slice(0, 120); }
+  return "Não deu certo. Tente de novo em instantes. (" + m.slice(0, 100) + ")"; }
 // "Tocar de novo para confirmar": evita apagar/cancelar sem querer, sem usar confirm()
 function doisToques(btn, rotulo) { if (btn.dataset.armado) return true;
   const orig = btn.textContent; btn.dataset.armado = "1"; btn.textContent = rotulo;
@@ -321,7 +339,7 @@ $("#loginForm").addEventListener("submit", async ev => {
   ev.preventDefault(); $("#lBtn").disabled = true; $("#lErr").textContent = "";
   const { error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lPass").value });
   $("#lBtn").disabled = false;
-  if (error) { $("#lErr").textContent = "E-mail ou senha incorretos."; return; }
+  if (error) { $("#lErr").textContent = "E-mail ou senha incorretos. Confira e tente de novo."; return; }
   iniciar();
 });
 $("#sair").addEventListener("click", async () => { if (st.canal) { sb.removeChannel(st.canal); st.canal = null; } await sb.auth.signOut(); iniciar(); });
@@ -359,7 +377,7 @@ const pagto = a => Array.isArray(a.movimentos) ? a.movimentos[0] || null : a.mov
 function msgCobranca(a) { const pix = (B.config.chave_pix || "").trim();
   return `Olá ${primeiro(a.nome_cliente)}! Obrigado pela visita na ${LOJA}. O atendimento (${nomesSvc(a)}) ficou em ${brl(a.total)}.` +
     (pix ? ` Pode pagar no Pix, chave: ${pix}. Depois é só mandar o comprovante por aqui.` : ` Me avisa por aqui como prefere pagar.`); }
-const botoesPagto = a => `<a class="btn wa" href="${esc(waUrl(a.telefone_cliente, msgCobranca(a)))}" target="_blank" rel="noopener" data-act="cobrar" data-id="${esc(a.id)}">Cobrar no WhatsApp</a><button class="gold" data-act="receber" data-id="${esc(a.id)}">Recebi</button>`;
+const botoesPagto = a => !a.telefone_cliente ? `<button class="gold" data-act="receber" data-id="${esc(a.id)}">Recebi</button>` : `<a class="btn wa" href="${esc(waUrl(a.telefone_cliente, msgCobranca(a)))}" target="_blank" rel="noopener" data-act="cobrar" data-id="${esc(a.id)}">Cobrar no WhatsApp</a><button class="gold" data-act="receber" data-id="${esc(a.id)}">Recebi</button>`;
 const waUrl = (tel, msg) => `https://wa.me/${encodeURIComponent(tel)}?text=${encodeURIComponent(msg)}`;
 
 async function carregarAgenda() {
@@ -383,29 +401,30 @@ function renderAgenda() {
   const ativos = st.ag.filter(a => a.status !== "cancelado" && a.status !== "faltou");
   const pend = st.ag.filter(a => a.status === "pendente").length;
   const recebido = st.ag.reduce((s, a) => s + (pagto(a) ? Number(pagto(a).valor) : 0), 0);
-  $("#stats").innerHTML = `<span><b>${ativos.length}</b> horários</span><span><b>${pend}</b> a confirmar</span><span>Previsto <b>${brl(ativos.reduce((s, a) => s + Number(a.total), 0))}</b></span><span>Recebido <b>${brl(recebido)}</b></span>`;
-  if (!st.ag.length) { $("#agList").innerHTML = `<div class="empty">Nenhum horário marcado neste dia.</div>`; return; }
+  $("#stats").innerHTML = `<span><b>${ativos.length}</b> ${ativos.length === 1 ? "horário" : "horários"}</span><span><b>${pend}</b> a confirmar</span><span>Previsto <b>${brl(ativos.reduce((s, a) => s + Number(a.total), 0))}</b></span><span>Recebido <b>${brl(recebido)}</b></span>`;
+  if (!st.ag.length) { $("#agList").innerHTML = `<div class="empty">Nenhum horário marcado neste dia. Use + Novo agendamento para lançar um cliente.</div>`; return; }
   const pro = id => (B.profissionais.find(p => p.id === Number(id)) || {}).nome || "";
   const nomeSt = { pendente: "A confirmar", confirmado: "Confirmado", concluido: "Concluído", cancelado: "Cancelado", faltou: "Faltou" };
   $("#agList").innerHTML = st.ag.map(a => {
     const id = esc(a.id), aberto = a.status === "pendente" || a.status === "confirmado", pg = pagto(a);
+    const tel = !!a.telefone_cliente;
     const acts = a.status === "pendente"
-      ? `<a class="btn wa" href="${esc(waUrl(a.telefone_cliente, msgConfirma(a)))}" target="_blank" rel="noopener" data-act="confirmar" data-id="${id}">Confirmar e avisar</a>
+      ? `${tel ? `<a class="btn wa" href="${esc(waUrl(a.telefone_cliente, msgConfirma(a)))}" target="_blank" rel="noopener" data-act="confirmar" data-id="${id}">Confirmar e avisar</a>` : ""}
          <button data-act="soconfirmar" data-id="${id}">Só confirmar</button><button class="bad" data-act="cancelar" data-id="${id}">Cancelar</button>`
       : a.status === "confirmado"
-      ? `<a class="btn wa" href="${esc(waUrl(a.telefone_cliente, msgLembrete(a)))}" target="_blank" rel="noopener" data-act="lembrar" data-id="${id}">${a.lembrete_enviado_em ? "Lembrar de novo" : "Lembrar"}</a>
+      ? `${tel ? `<a class="btn wa" href="${esc(waUrl(a.telefone_cliente, msgLembrete(a)))}" target="_blank" rel="noopener" data-act="lembrar" data-id="${id}">${a.lembrete_enviado_em ? "Lembrar de novo" : "Lembrar"}</a>` : ""}
          ${pg ? "" : botoesPagto(a)}<button class="ok" data-act="concluido" data-id="${id}">Concluído</button><button data-act="faltou" data-id="${id}">Faltou</button><button class="bad" data-act="cancelar" data-id="${id}">Cancelar</button>`
       : a.status === "concluido" ? `${pg ? "" : botoesPagto(a)}<button data-act="reabrir" data-id="${id}">Reabrir</button>`
       : `<button data-act="reabrir" data-id="${id}">Reabrir</button>`;
     const formPg = st.receber === String(a.id) ? `<form class="pgform" data-id="${id}">
-        <div><label>Valor recebido</label><input name="valor" type="number" min="0.01" step="0.01" value="${esc(a.total)}" required></div>
-        <div><label>Forma</label><select name="forma">${FORMAS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></div>
+        <div><label>Valor recebido</label><input name="valor" type="number" inputmode="decimal" min="0.01" step="0.01" value="${esc(a.total)}" required aria-label="Valor recebido"></div>
+        <div><label>Forma</label><select name="forma" aria-label="Forma de pagamento">${FORMAS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></div>
         <button class="gold" type="submit">Salvar no caixa</button><button type="button" data-act="fecharpg">Fechar</button></form>` : "";
-    const lemb = a.lembrete_enviado_em ? ` · lembrete ${quando(a.lembrete_enviado_em) === "hoje" ? "hoje" : quando(a.lembrete_enviado_em)} ${horaLoja(a.lembrete_enviado_em)}` : (aberto ? " · sem lembrete" : "");
+    const lemb = !tel ? "" : a.lembrete_enviado_em ? ` · lembrete ${quando(a.lembrete_enviado_em) === "hoje" ? "hoje" : quando(a.lembrete_enviado_em)} ${horaLoja(a.lembrete_enviado_em)}` : (aberto ? " · sem lembrete" : "");
     return `<article class="ag ${esc(a.status)}">
       <div class="hr">${horaLoja(a.inicio)}<small>até ${horaLoja(a.fim)}</small></div>
       <div><div class="nm">${esc(a.nome_cliente)}</div>
-        <div><a href="https://wa.me/${esc(a.telefone_cliente)}" target="_blank" rel="noopener">${esc(fmtTel(a.telefone_cliente))}</a></div>
+        <div>${tel ? `<a href="https://wa.me/${esc(a.telefone_cliente)}" target="_blank" rel="noopener">${esc(fmtTel(a.telefone_cliente))}</a>` : `<span class="note">sem telefone (cadastro apagado)</span>`}</div>
         <div class="sv">${esc(nomesSvc(a))} · <strong>${brl(a.total)}</strong>${B.profissionais.length > 1 ? " · " + esc(pro(a.profissional_id)) : ""}</div>
         ${a.observacao ? `<div class="ob">${esc(a.observacao)}</div>` : ""}
         <div class="meta"><span class="badge">${esc(nomeSt[a.status] || a.status)}</span>${pg ? ` <span class="badge paid">Pago · ${esc(nomeForma(pg.forma))} · ${brl(pg.valor)}</span>` : ""} ${a.origem === "painel" ? "· lançado no painel" : "· pelo site"}${esc(lemb)}</div></div>
@@ -430,7 +449,7 @@ $("#agList").addEventListener("click", ev => {
   else if (act === "cobrar") { if (!(B.config.chave_pix || "").trim()) toast("Dica: cadastre a chave Pix na aba Horários para ela ir na mensagem."); }
   else if (act === "receber") { st.receber = id; renderAgenda(); }
   else if (act === "fecharpg") { st.receber = null; renderAgenda(); }
-  else if (act === "cancelar" && doisToques(el, "Tocar de novo")) mudar(id, { status: "cancelado" }, "Cancelado. O horário voltou a ficar livre no site.");
+  else if (act === "cancelar" && doisToques(el, "Toque de novo para cancelar")) mudar(id, { status: "cancelado" }, "Cancelado. O horário voltou a ficar livre no site.");
 });
 $("#agList").addEventListener("submit", async ev => {
   const f = ev.target.closest(".pgform"); if (!f) return; ev.preventDefault();
@@ -501,6 +520,8 @@ async function carregarCaixa() {
   const fmt = d => d.split("-").reverse().join("/");
   $("#perTxt").textContent = de === ate ? `Dia ${fmt(de)}` : `De ${fmt(de)} até ${fmt(ate)}`;
   if (!$("#lData").value) $("#lData").value = hojeLoja();
+  // reserva o espaço dos números enquanto o banco responde (nada pula quando os dados chegam)
+  if (!$("#kpis").children.length) $("#kpis").innerHTML = ["Entradas", "Saídas", "Saldo", "A receber", "Atendimentos pagos", "Ticket médio"].map(t => `<div class="kpi"><span>${t}</span><b aria-hidden="true">…</b></div>`).join("");
   const a = new Date(instante(de, 0)).toISOString(), b = new Date(instante(addDias(ate, 1), 0)).toISOString();
   const [mv, rec] = await Promise.all([
     sb.from("movimentos").select("*").gte("data", a).lt("data", b).order("data", { ascending: false }),
@@ -538,7 +559,7 @@ function renderCaixa() {
   $("#mvList").innerHTML = mv.length ? mv.map(x => `<div class="mv"><div><strong>${esc(nomeCat(x.categoria))}</strong>${x.descricao ? " · " + esc(x.descricao) : ""}
       <div class="note">${esc(diaLoja(x.data).split("-").reverse().slice(0, 2).join("/"))} ${horaLoja(x.data)} · ${esc(nomeForma(x.forma))}</div></div>
       <span class="v ${x.tipo === "entrada" ? "e" : "s"}">${x.tipo === "entrada" ? "+" : "−"} ${brl(x.valor)}</span>
-      <button class="bad" data-delmv="${esc(x.id)}" aria-label="Apagar">Apagar</button></div>`).join("") : `<div class="empty">Nenhuma movimentação no período.</div>`;
+      <button class="bad" data-delmv="${esc(x.id)}" aria-label="Apagar">Apagar</button></div>`).join("") : `<div class="empty">Nenhuma movimentação no período. Os pagamentos marcados em Recebi e os lançamentos aparecem aqui.</div>`;
 }
 function renderLancTipo() {
   document.querySelectorAll("#lancForm .seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === st.cx.tipo));
@@ -562,7 +583,7 @@ $("#lancForm").addEventListener("submit", async ev => {
 });
 $("#tab-caixa").addEventListener("click", async e => {
   const del = e.target.closest("button[data-delmv]"), rec = e.target.closest("button[data-rec]");
-  if (del && doisToques(del, "Tocar de novo")) { const { error } = await sb.from("movimentos").delete().eq("id", del.dataset.delmv); if (error) toast(erroTxt(error), true); else { toast("Movimentação apagada."); carregarCaixa(); } }
+  if (del && doisToques(del, "Toque de novo para apagar")) { const { error } = await sb.from("movimentos").delete().eq("id", del.dataset.delmv); if (error) toast(erroTxt(error), true); else { toast("Movimentação apagada."); carregarCaixa(); } }
   if (rec) { const x = st.cx.rec.find(r => String(r.id) === rec.dataset.rec); if (!x) return; rec.disabled = true;
     const { error } = await sb.from("movimentos").insert({ tipo: "entrada", valor: Number(x.total), forma: "pix", categoria: "servico", descricao: `${x.nome_cliente} · ${nomesSvc(x)}`.slice(0, 200), agendamento_id: x.id, data: new Date().toISOString() });
     if (error) { rec.disabled = false; toast(erroTxt(error), true); } else { toast("Recebido no Pix. Para outra forma, use a Agenda."); carregarCaixa(); } }
@@ -594,15 +615,15 @@ $("#blForm").addEventListener("submit", async ev => {
   if (error) { toast(erroTxt(error), true); return; }
   toast("Bloqueado. Esse período sumiu do site."); $("#bMotivo").value = ""; carregarBloqueios();
 });
-$("#blList").addEventListener("click", async e => { const b = e.target.closest("button[data-del]"); if (!b || !doisToques(b, "Tocar de novo")) return;
+$("#blList").addEventListener("click", async e => { const b = e.target.closest("button[data-del]"); if (!b || !doisToques(b, "Toque de novo para remover")) return;
   const { error } = await sb.from("bloqueios").delete().eq("id", b.dataset.del); if (error) toast(erroTxt(error), true); else carregarBloqueios(); });
 
 /* ---------- serviços ---------- */
 function renderServicos() {
   $("#svList").innerHTML = B.servicos.map(s => `<form class="svrow" data-id="${esc(s.id)}">
-    <div class="full"><label>Nome</label><input name="nome" value="${esc(s.nome)}" maxlength="60" required></div>
-    <div><label>Preço (R$)</label><input name="preco" type="number" min="0" step="0.5" value="${esc(s.preco)}" required></div>
-    <div><label>Duração (min)</label><input name="duracao_min" type="number" min="5" max="480" step="5" value="${esc(s.duracao_min)}" required></div>
+    <div class="full"><label>Nome</label><input name="nome" value="${esc(s.nome)}" maxlength="60" required aria-label="Nome do serviço"></div>
+    <div><label>Preço (R$)</label><input name="preco" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(s.preco)}" required aria-label="Preço de ${esc(s.nome)} em reais"></div>
+    <div><label>Duração (min)</label><input name="duracao_min" type="number" inputmode="numeric" min="5" max="480" step="5" value="${esc(s.duracao_min)}" required aria-label="Duração de ${esc(s.nome)} em minutos"></div>
     <label class="chk"><input type="checkbox" name="ativo" ${s.ativo ? "checked" : ""}> Ativo</label>
     <button class="gold" type="submit">Salvar</button></form>`).join("");
 }
@@ -629,12 +650,12 @@ function renderHorarios() {
   $("#exList").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i => { const e = B.expediente.find(x => x.dia_semana === i) || {};
     return `<div class="exrow" data-d="${i}"><strong>${DOWF[i]}</strong>
       <label class="chk"><input type="checkbox" class="aberto" ${e.abre ? "checked" : ""}> Abre</label>
-      <div class="t"><label>Abre</label><input type="time" class="abre" value="${hm(e.abre) || "09:00"}"></div>
-      <div class="t"><label>Fecha</label><input type="time" class="fecha" value="${hm(e.fecha) || "18:00"}"></div>
-      <div class="t"><label>Almoço de</label><input type="time" class="pi" value="${hm(e.pausa_ini)}"></div>
-      <div class="t"><label>até</label><input type="time" class="pf" value="${hm(e.pausa_fim)}"></div></div>`; }).join("");
+      <div class="t"><label>Abre</label><input type="time" class="abre" aria-label="${DOWF[i]}: abre às" value="${hm(e.abre) || "09:00"}"></div>
+      <div class="t"><label>Fecha</label><input type="time" class="fecha" aria-label="${DOWF[i]}: fecha às" value="${hm(e.fecha) || "18:00"}"></div>
+      <div class="t"><label>Almoço de</label><input type="time" class="pi" aria-label="${DOWF[i]}: almoço começa às" value="${hm(e.pausa_ini)}"></div>
+      <div class="t"><label>até</label><input type="time" class="pf" aria-label="${DOWF[i]}: almoço termina às" value="${hm(e.pausa_fim)}"></div></div>`; }).join("");
   const c = B.config; $("#cPasso").value = c.passo_min; $("#cDias").value = c.dias_a_frente; $("#cAnt").value = c.antecedencia_min; $("#cMax").value = c.max_pedidos_por_telefone; $("#cWa").value = c.whatsapp_barbearia; $("#cPix").value = c.chave_pix || "";
-  $("#prList").innerHTML = B.profissionais.map(p => `<form class="item" data-id="${p.id}"><input name="nome" value="${esc(p.nome)}" maxlength="60" style="flex:1;min-width:140px">
+  $("#prList").innerHTML = B.profissionais.map(p => `<form class="item" data-id="${p.id}"><input name="nome" value="${esc(p.nome)}" maxlength="60" aria-label="Nome do profissional" style="flex:1;min-width:140px">
     <label class="chk"><input type="checkbox" name="ativo" ${p.ativo ? "checked" : ""}> Ativo</label><button class="gold" type="submit">Salvar</button></form>`).join("");
 }
 $("#exSalvar").addEventListener("click", async () => {
@@ -674,7 +695,7 @@ async function buscarClientes(q) {
   $("#clList").innerHTML = data.length ? data.map(c => `<form class="cli" data-id="${esc(c.id)}">
     <div class="row" style="justify-content:space-between"><div><strong>${esc(c.nome)}</strong> · <a href="https://wa.me/${esc(c.telefone)}" target="_blank" rel="noopener">${esc(fmtTel(c.telefone))}</a>
       <div class="note">${vis[c.id] || 0} atendimentos concluídos</div></div></div>
-    <div><label>Observação</label><textarea name="obs" maxlength="500">${esc(c.observacao || "")}</textarea></div>
+    <div><label>Observação</label><textarea name="obs" maxlength="500" aria-label="Observação sobre ${esc(c.nome)}">${esc(c.observacao || "")}</textarea></div>
     <label class="chk"><input type="checkbox" name="cons" ${c.consentimento_obs ? "checked" : ""}> Responsável autorizou guardar a observação</label>
     <div class="row"><button class="gold" type="submit">Salvar</button><button type="button" class="bad" data-apagar="${esc(c.id)}">Apagar cliente</button></div></form>`).join("")
     : `<div class="empty">Nenhum cliente encontrado.</div>`;
@@ -685,7 +706,7 @@ $("#clList").addEventListener("submit", async ev => { ev.preventDefault(); const
   if (obs && !f.cons.checked) { toast("Marque a autorização do responsável para guardar a observação.", true); return; }
   const { error } = await sb.from("clientes").update({ observacao: obs || null, consentimento_obs: f.cons.checked }).eq("id", f.dataset.id);
   if (error) toast(erroTxt(error), true); else toast("Cliente salvo."); });
-$("#clList").addEventListener("click", async e => { const b = e.target.closest("button[data-apagar]"); if (!b || !doisToques(b, "Tocar de novo para apagar")) return;
+$("#clList").addEventListener("click", async e => { const b = e.target.closest("button[data-apagar]"); if (!b || !doisToques(b, "Toque de novo para apagar")) return;
   // remove o telefone dos horários dele e depois o cadastro (direito de exclusão, LGPD)
   const r1 = await sb.from("agendamentos").update({ telefone_cliente: "" }).eq("cliente_id", b.dataset.apagar);
   if (r1.error) { toast(erroTxt(r1.error), true); return; }
